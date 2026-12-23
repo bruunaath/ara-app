@@ -1588,15 +1588,42 @@
     /* ==========================================================================
        CÀLCUL DE PRESÈNCIA I PATRONS SETMANALS
        ========================================================================== */
-    function calcPresenceScore() {
-      const ratio = state.today.screenMins / Math.max(30, state.dailyGoalMins);
-      let score = 100 - Math.round(ratio * 42);
-      if (ratio > 1) score -= Math.round((ratio - 1) * 38);
-      score += Math.min(18, state.today.resisted * 5);
-      score += Math.min(16, Math.round(state.today.sessionMins * 0.35));
-      return Math.max(5, Math.min(100, score));
-    }
+    function getLocalDayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
+function syncRealSecsFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const val = params.get('realSecs');
+  if (val !== null && val !== '') {
+    const secs = Number(val);
+    if (!Number.isNaN(secs) && secs >= 0) {
+      localStorage.setItem('ara_real_secs_' + getLocalDayKey(), String(Math.round(secs)));
+    }
+  }
+}
+
+function calcPresenceToday(wakeHour = 5) {
+  const now = new Date();
+  const minutesNow = now.getHours() * 60 + now.getMinutes();
+  const awakeMinutes = Math.max(
+    1,
+    minutesNow >= wakeHour * 60 ? minutesNow - wakeHour * 60 : minutesNow
+  );
+
+  const realSecs = Number(localStorage.getItem('ara_real_secs_' + getLocalDayKey()) || 0);
+  const realMinutes = realSecs / 60;
+  const offScreenMinutes = Math.max(0, awakeMinutes - realMinutes);
+
+  return {
+    pct: Math.round((offScreenMinutes / awakeMinutes) * 100),
+    usedMinutes: Math.round(realMinutes)
+  };
+}
     function calcPatterns() {
       if (!state.events.length) return { trigger: 'Encara sense dades', slot: 'Encara sense dades' };
       const triggers = {};
