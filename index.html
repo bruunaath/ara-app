@@ -1473,12 +1473,9 @@
           conscious: 1,
           sessionMins: 25
         },
-        apps: ['Instagram', 'TikTok', 'X', 'YouTube'],
+        apps: ['Instagram','X', 'Pinterest'],
         // Registre d'intents per calcular fricció progressiva (30 min) i patrons setmanals
         events: [
-          { ts: Date.now() - 1000 * 60 * 180, app: 'Instagram', trigger: 'Inèrcia', outcome: 'resisted', hour: 10 },
-          { ts: Date.now() - 1000 * 60 * 120, app: 'TikTok', trigger: 'Avorriment', outcome: 'resisted', hour: 15 },
-          { ts: Date.now() - 1000 * 60 * 90, app: 'Instagram', trigger: 'Inèrcia', outcome: 'conscious', hour: 21 }
         ],
         alternatives: [
           { id: 'a1', text: 'Aixeca\'t, estira l\'esquena i camina dos minuts per casa.', dur: 2, tag: 'Moviment' },
